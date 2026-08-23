@@ -1,43 +1,18 @@
 # Pre-Impact Fall Detection on ESP32
 
-A reproducible TinyML project for pre-impact fall detection from a waist-worn inertial sensor. The project trains a compact 3-class model, evaluates cross-dataset behaviour, exports an INT8 TensorFlow Lite Micro model, and provides ESP32/Wokwi deployment files.
+A low-cost wearable inertial-sensor system for detecting fall-related motion and pre-impact alert states with a compact INT8 TinyML model running on an ESP32 DevKit V1.
 
-## Pipeline
+> Current status: Kaggle training completed, INT8 model exported, ESP32 firmware compiled, Wokwi circuit verified, and a real KFall trial replayed successfully through the trained model.
+
+---
+
+## Project Overview
+
+This project implements a wearable fall-detection system using an ESP32 microcontroller and an MPU6050/GY-521 inertial measurement unit.
+
+The system reads acceleration and angular-velocity signals from a waist-mounted inertial sensor, converts the readings into a six-channel input sequence, applies the same preprocessing used during model training, runs an INT8 TensorFlow Lite Micro model, and activates an LED and buzzer when a fall or alert state is detected.
+
+The six model input channels are:
 
 ```text
-Public datasets → preprocessing → subject/grouped evaluation → FP32 training
-→ full INT8 quantisation → ESP32 firmware → Wokwi/live sensor or KFall replay
-```
-
-## Repository map
-
-- `data/` — dataset acquisition instructions only; raw datasets are not redistributed.
-- `notebooks/` — Kaggle end-to-end training notebook.
-- `src/` — training, preprocessing, evaluation and model code.
-- `firmware/` — PlatformIO ESP32 firmware and model headers.
-- `wokwi/` — Wokwi circuit and configuration.
-- `models/` — trained FP32 and INT8 model artifacts.
-- `results/` — experiment summaries and report.
-- `tools/` — model/header and replay-data utilities.
-
-## Quick start
-
-### Kaggle
-Use the notebook in `notebooks/kaggle_training_fixed.ipynb`, attach the four datasets, and run the training instructions in `data/DATASETS.md`.
-
-### Wokwi / ESP32
-Open `wokwi/` as a PlatformIO project in VS Code. Build with:
-
-```powershell
-& "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe" run
-```
-
-The physical live-sensor firmware uses `REPLAY_MODE 0`. The KFall replay firmware uses `REPLAY_MODE 1` and requires `replay_data.h`.
-
-## Hardware
-
-ESP32 DevKit V1, MPU6050/GY-521, active buzzer, red LED and 220 ohm resistor. I2C is SDA GPIO21 and SCL GPIO22. MPU6050 AD0 is connected to GND, giving address 0x68.
-
-## Dataset policy
-
-Raw datasets are not included. Download them from their official or authorised repositories and follow their terms and citation requirements. KFall data must not be redistributed.
+ax, ay, az, gx, gy, gz
